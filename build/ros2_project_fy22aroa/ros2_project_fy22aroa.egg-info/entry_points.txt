@@ -1,0 +1,6 @@
+[console_scripts]
+first_step = ros2_project_fy22aroa.first_step:main
+fourth_step = ros2_project_fy22aroa.fourth_step:main
+second_step = ros2_project_fy22aroa.second_step:main
+third_step = ros2_project_fy22aroa.third_step:main
+

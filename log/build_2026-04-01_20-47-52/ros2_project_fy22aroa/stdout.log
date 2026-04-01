@@ -1,0 +1,53 @@
+running egg_info
+creating build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info
+writing build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info/PKG-INFO
+writing dependency_links to build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info/dependency_links.txt
+writing entry points to build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info/entry_points.txt
+writing requirements to build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info/requires.txt
+writing top-level names to build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info/top_level.txt
+writing manifest file 'build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info/SOURCES.txt'
+reading manifest file 'build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info/SOURCES.txt'
+writing manifest file 'build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build
+creating /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib
+creating /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa
+copying ros2_project_fy22aroa/fourth_step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa
+copying ros2_project_fy22aroa/Skeleton_Code_First_Step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa
+copying ros2_project_fy22aroa/Skeleton_Code_Fourth_Step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa
+copying ros2_project_fy22aroa/Skeleton_Code_Second_Step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa
+copying ros2_project_fy22aroa/Skeleton_Code_Third_Step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa
+copying ros2_project_fy22aroa/__init__.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa
+copying ros2_project_fy22aroa/first_step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa
+running install
+running install_lib
+creating /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa
+copying /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa/fourth_step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa
+copying /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa/Skeleton_Code_First_Step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa
+copying /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa/Skeleton_Code_Fourth_Step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa
+copying /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa/Skeleton_Code_Second_Step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa
+copying /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa/Skeleton_Code_Third_Step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa
+copying /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa/__init__.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa
+copying /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/build/lib/ros2_project_fy22aroa/first_step.py -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa
+byte-compiling /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa/fourth_step.py to fourth_step.cpython-310.pyc
+byte-compiling /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa/Skeleton_Code_First_Step.py to Skeleton_Code_First_Step.cpython-310.pyc
+byte-compiling /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa/Skeleton_Code_Fourth_Step.py to Skeleton_Code_Fourth_Step.cpython-310.pyc
+byte-compiling /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa/Skeleton_Code_Second_Step.py to Skeleton_Code_Second_Step.cpython-310.pyc
+byte-compiling /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa/Skeleton_Code_Third_Step.py to Skeleton_Code_Third_Step.cpython-310.pyc
+byte-compiling /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa/__init__.py to __init__.cpython-310.pyc
+byte-compiling /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa/first_step.py to first_step.cpython-310.pyc
+running install_data
+creating /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/share/ament_index
+creating /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/share/ament_index/resource_index
+creating /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/share/ament_index/resource_index/packages
+copying resource/ros2_project_fy22aroa -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/share/ament_index/resource_index/packages
+copying package.xml -> /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/share/ros2_project_fy22aroa
+running install_egg_info
+Copying build/ros2_project_fy22aroa/ros2_project_fy22aroa.egg-info to /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/python3.10/site-packages/ros2_project_fy22aroa-0.0.0-py3.10.egg-info
+running install_scripts
+Installing first_step script to /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/ros2_project_fy22aroa
+Installing fourth_step script to /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/ros2_project_fy22aroa
+Installing second_step script to /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/ros2_project_fy22aroa
+Installing third_step script to /uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/install/ros2_project_fy22aroa/lib/ros2_project_fy22aroa
+writing list of installed files to '/uolstore/home/users/fy22aroa/ros2_ws/src/ros2_project_fy22aroa/build/ros2_project_fy22aroa/install.log'
