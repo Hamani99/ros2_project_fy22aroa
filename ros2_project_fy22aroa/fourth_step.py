@@ -1,245 +1,235 @@
-# Exercise 4 - following a colour (green) and stopping upon sight of another (blue).
-
-#from __future__ import division
 import threading
-import sys, time
+import time
 import cv2
 import numpy as np
 import rclpy
 from rclpy.node import Node
-from geometry_msgs.msg import Twist, Vector3
+from geometry_msgs.msg import Twist
 from sensor_msgs.msg import Image
-from cv_bridge import CvBridge, CvBridgeError
+from cv_bridge import CvBridge
 from rclpy.exceptions import ROSInterruptException
 import signal
-
+from rclpy.action import ActionClient
+from nav2_msgs.action import NavigateToPose
+from math import sin, cos
 
 class Robot(Node):
     def __init__(self):
         super().__init__('robot')
-        
-        # Initialise a publisher to publish messages to the robot base
-        # We covered which topic receives messages that move the robot in the 3rd Lab Session
 
-
-        # Initialise any flags that signal a colour has been detected (default to false)
-
-
-        # Initialise the value you wish to use for sensitivity in the colour detection (10 should be enough)
-
-
-        # Initialise some standard movement messages such as a simple move forward and a message with all zeroes (stop)
-
-        # Remember to initialise a CvBridge() and set up a subscriber to the image topic you wish to use
-
-        # We covered which topic to subscribe to should you wish to receive image data
         self.bridge = CvBridge()
-        self.subscription = self.create_subscription(Image, '/camera/image_raw', self.callback, 10)
-        self.subscription  # prevent unused variable warning
-
+        self.subscription = self.create_subscription(Image, "camera/image_raw", self.callback, 10)
         self.sensitivity = 10
-        self.green_found = False
-        
+        self.action_client = ActionClient(self, NavigateToPose, 'navigate_to_pose')
         self.publisher = self.create_publisher(Twist, '/cmd_vel', 10)
-        self.rate = self.create_rate(10)  # 10 Hz
-        self.too_close = False
-
-
+        self.rate = self.create_rate(10)
+        self.goal_list = [
+            # outside the spawn room
+            (-1.3, -4.6, 0),   
+            # close to red box 
+            (-10.9, 3.8, 0),    
+            # close to green box
+            (8.57, -12.8, 0), 
+            # close to blue box
+            (-8.86, -9.66, 0),  # close to blue box
+        ]
+        self.index = 0
+        self.offset = 0
+        self.goalreached = False
+        self.goal_handle = None
+        self.blue_box_detected = False
+        self.has_logged_movement = False
+        self.has_logged_1m = False
+        self.Box_Height = 0
+        self.send_goal_future = None
+        self.blue_box_detection_counter = 0
+        self.blue_box_detection_threshold = 30
+        self.blue_box_min_area = 5000
+        self.all_waypoints_visited = False
 
     def callback(self, data):
         image = self.bridge.imgmsg_to_cv2(data, 'bgr8')
-        cv2.namedWindow('camera_Feed',cv2.WINDOW_NORMAL)
-        cv2.imshow('camera_Feed', image)
-        cv2.resizeWindow('camera_Feed',320,240)
-        cv2.waitKey(3)
-        # But remember that you should always wrap a call to this conversion method in an exception handler
 
-        # Set the upper and lower bounds for the two colours you wish to identify
-        hsv_green_lower = np.array([60 - self.sensitivity, 100, 100])
-        hsv_green_upper = np.array([60 + self.sensitivity, 255, 255])
-        hsv_red_lower = np.array([0 - self.sensitivity, 100, 100])
-        hsv_red_upper = np.array([0 + self.sensitivity, 255, 255])
-        # Convert the rgb image into a hsv image
-        Hsv_image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        #colour ranges for each box
+        min_green_range = np.array([50, 100, 100])
+        max_green_range = np.array([60 + self.sensitivity, 255, 255])
+        min_red_range = np.array([0, 100, 100])
+        max_red_range = np.array([10, 255, 255])
+        min_blue_range = np.array([110, 100, 100])
+        max_blue_range = np.array([120 + self.sensitivity, 255, 255])
 
-        # Filter out everything but particular colours using the cv2.inRange() method
-        # Do this for each colour
-        green_mask = cv2.inRange(Hsv_image, hsv_green_lower, hsv_green_upper)
-        red_mask = cv2.inRange(Hsv_image, hsv_red_lower, hsv_red_upper)
-        
-        mask_image = cv2.bitwise_or(green_mask, red_mask)
-        
-        final_image = cv2.bitwise_and(image,image,mask = mask_image)
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
 
-        
-        
-        # Find the contours that appear within the certain colour mask using the cv2.findContours() method
-        # For <mode> use cv2.RETR_LIST for <method> use cv2.CHAIN_APPROX_SIMPLE
-        contours, hierarchy = cv2.findContours(green_mask, mode = cv2.RETR_TREE, method = cv2.CHAIN_APPROX_SIMPLE )
-        self.green_found = False
-        if len(contours) > 0:
-            # Loop over the contours
-            # There are a few different methods for identifying which contour is the biggest:
-            # Loop through the list and keep track of which contour is biggest or
-            # Use the max() method to find the largest contour
-            c = max(contours, key=cv2.contourArea)
+        #colour masks
+        mask_green = cv2.inRange(hsv, min_green_range, max_green_range)
+        mask_red = cv2.inRange(hsv, min_red_range, max_red_range)
+        mask_blue = cv2.inRange(hsv, min_blue_range, max_blue_range)
 
-            #Moments can calculate the center of the contour
-            #M = cv2.moments(c)
-            
-            #cx, cy = int(M['m10']/M['m00']), int(M['m01']/M['m00'])
+        #combine masks
+        mask_all = cv2.bitwise_or(cv2.bitwise_or(mask_blue, mask_red), mask_green)
+        res_brg = cv2.bitwise_and(image, image, mask=mask_all)
 
-            #Check if the area of the shape you want is big enough to be considered
-            # If it is then change the flag for that colour to be True(1)
-            print(cv2.contourArea(c))
-            if cv2.contourArea(c) > 100: #<What do you think is a suitable area?>
+        #contours for each colour
+        blue_box_contour, _ = cv2.findContours(mask_blue, mode=cv2.RETR_TREE, method=cv2.CHAIN_APPROX_SIMPLE)
+        green_box_contour, _ = cv2.findContours(mask_green, mode=cv2.RETR_TREE, method=cv2.CHAIN_APPROX_SIMPLE)
+        red_box_contour, _ = cv2.findContours(mask_red, mode=cv2.RETR_TREE, method=cv2.CHAIN_APPROX_SIMPLE)
 
-                # draw a circle on the contour you're identifying
-                #minEnclosingCircle can find the centre and radius of the largest contour(result from max())
-                (x, y), radius = cv2.minEnclosingCircle(c)
-                center = (int(x), int(y)) 
-                radius = int(radius) 
+        if len(blue_box_contour) > 0:
+            blue_box_c = max(blue_box_contour, key=cv2.contourArea)
+            #horizontal offset from image
+            M = cv2.moments(blue_box_c)
+            if M['m00'] != 0:
+                cx = int(M['m10'] / M['m00'])
+                self.offset = cx - image.shape[1] // 2
 
-                cv2.circle(image, center, radius, (255,255,0) ,1)
+            if cv2.contourArea(blue_box_c) > self.blue_box_min_area:
+                self.blue_box_detection_counter += 1
+                x, y, w, h = cv2.boundingRect(blue_box_c)
+                cv2.rectangle(image, (x, y), (x + w, y + h), (255, 255, 0), 2)
+                #Estimates distance from box
+                self.Box_Height = h
 
-                # Then alter the values of any flags
-                self.green_found = True
+                if self.blue_box_detection_counter >= self.blue_box_detection_threshold:
+                    if self.all_waypoints_visited:
+                        self.blue_box_detected = True
+                        if self.goal_handle is not None:
+                            try:
+                                self.goal_handle.cancel_goal_async()
+                                self.goal_handle = None
+                            except Exception as e:
+                                self.get_logger().warn(f"Goal cancel error: {e}")
             else:
-                self.green_found = False   
-
-        #if the flag is true (colour has been detected)
-            #print the flag or colour to test that it has been detected
-            #alternatively you could publish to the lab1 talker/listener
-        if self.green_found == True:
-                print("Green detected")
-        #Show the resultant images you have created. You can show all of them or just the end result if you wish to.
-        cv2.namedWindow('threshold_Feed2', cv2.WINDOW_NORMAL) 
-        cv2.imshow('threshold_Feed2', image)
-        cv2.resizeWindow('threshold_Feed2', 320, 240)
-        cv2.waitKey(3)
-        
-        # Convert the received image into a opencv image
-        # But remember that you should always wrap a call to this conversion method in an exception handler
-
-
-        # Set the upper and lower bounds for the two colours you wish to identify
-        #hue value = 0 to 179
-        
-        #hsv_colour1_lower = np.array([<Hue value> - self.sensitivity, 100, 100])
-        #hsv_colour1_upper = np.array([<Hue value> + self.sensitivity, 255, 255])
-        
-        #hsv_colour2_lower = np.array([<Hue value> - self.sensitivity, 100, 100])
-        #hsv_colour2_upper = np.array([<Hue value> + self.sensitivity, 255, 255])
-
-        # Convert the rgb image into a hsv image
-
-
-        # Filter out everything but a particular colour using the cv2.inRange() method
-
-
-        # Apply the mask to the original image using the cv2.bitwise_and() method
-        # As mentioned on the worksheet the best way to do this is to bitwise and an image with itself and pass the mask to the mask parameter
-
-
-        # Find the contours that appear within the certain colour mask using the cv2.findContours() method
-        # For <mode> use cv2.RETR_LIST for <method> use cv2.CHAIN_APPROX_SIMPLE
-
-        # Loop over the contours
-        #if len(greencontours)>0:
-
-            # There are a few different methods for identifying which contour is the biggest
-            # Loop through the list and keep track of which contour is biggest or
-            # Use the max() method to find the largest contour
-            #c = max(<contours>, key=cv2.contourArea)
-
-
-            #Check if the area of the shape you want is big enough to be considered
-            # If it is then change the flag for that colour to be True(1)
-            #if cv2.contourArea(c) > x #<What do you think is a suitable area?>:
-                # Alter the value of the flag
-
-
-        #Check if a flag has been set = colour object detected - follow the colour object
-        if self.green_found == True:
-            if cv2.contourArea(c) > 30000:
-                # Too close to object, need to move backwards
-                print("backward")
-                self.too_close = True
-                #self.walk_backward()
-            elif cv2.contourArea(c) <= 30000 :
-                print("forward")
-                self.too_close = False
-                # Too far away from object, need to move forwards
-                #self.walk_forward()
+                self.blue_box_detected = False
+                self.blue_box_detection_counter = 0
         else:
-            self.stop()
+            self.blue_box_detected = False
+            self.blue_box_detection_counter = 0
 
+        # circle around green box if spotted
+        if len(green_box_contour) > 0:
+            green_box_c = max(green_box_contour, key=cv2.contourArea)
+            if cv2.contourArea(green_box_c) > 1000:
+                (x, y), radius = cv2.minEnclosingCircle(green_box_c)
+                cv2.circle(image, (int(x), int(y)), int(radius), (255, 255, 0), 1)
 
-            # Be sure to do this for the other colour as well
-            # Setting the flag to detect blue, and stop the turtlebot from moving if blue is detected
+        # circle around red box if spotted
+        if len(red_box_contour) > 0:
+            red_box_c = max(red_box_contour, key=cv2.contourArea)
+            if cv2.contourArea(red_box_c) > 1000:
+                (x, y), radius = cv2.minEnclosingCircle(red_box_c)
+                cv2.circle(image, (int(x), int(y)), int(radius), (255, 255, 0), 3)
 
-        # Publish moves
+        # robot cameras
+        cv2.namedWindow('Object_Detection', cv2.WINDOW_NORMAL)
+        cv2.namedWindow('Filter_Image', cv2.WINDOW_NORMAL)
+        cv2.imshow('Object_Detection', image)
+        cv2.resizeWindow('Object_Detection', 320, 240)
+        cv2.imshow('Filter_Image', res_brg)
+        cv2.resizeWindow('Filter_Image', 320, 240)
+        cv2.waitKey(3)
 
-        # Show the resultant images you have created. You can show all of them or just the end result if you wish to.
+    def send_goal(self, index):
+        #waypoint navigation logic
+        x, y, yaw = self.goal_list[index]
+        goal_msg = NavigateToPose.Goal()
+        goal_msg.pose.header.frame_id = 'map'
+        goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
+        goal_msg.pose.pose.position.x = x
+        goal_msg.pose.pose.position.y = y
+        goal_msg.pose.pose.orientation.z = sin(yaw / 2)
+        goal_msg.pose.pose.orientation.w = cos(yaw / 2)
+        self.goalreached = True
+        self.action_client.wait_for_server()
+        self.send_goal_future = self.action_client.send_goal_async(
+            goal_msg, feedback_callback=self.feedback_callback
+        )
+        self.send_goal_future.add_done_callback(self.goal_response_callback)
 
-    def walk_forward(self):
+    def goal_response_callback(self, future):
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            self.get_logger().info('Goal rejected')
+            self.goalreached = False
+            return
+        self.goal_handle = goal_handle
+        self.get_logger().info('Goal accepted: moving to next location')
+        self.get_result_future = goal_handle.get_result_async()
+        self.get_result_future.add_done_callback(self.get_result_callback)
+
+    def get_result_callback(self, future):
+        self.get_logger().info(f'Navigation result: {future.result().result}')
+        self.goalreached = False
+        self.goal_handle = None
+        # indicates that all waypoints are visited
+        if self.index == 0:
+            self.all_waypoints_visited = True
+            self.get_logger().info('All waypoints visited - now tracking blue box')
+
+    def feedback_callback(self, feedback_msg):
+        pass
+
+    def approach_blue_box(self):
+        #navigation to blue box logic
         desired_velocity = Twist()
-        desired_velocity.linear.x = 0.2  # Forward with 0.2 m/s
+        angular_z = -0.005 * self.offset
+        angular_z = max(-0.5, min(0.5, angular_z))
 
-        for _ in range(30):  # Stop for a brief moment
-            self.publisher.publish(desired_velocity)
-            self.rate.sleep()
+        if self.Box_Height < 505:
+            desired_velocity.linear.x = 0.2
+        else:
+            #stop within 1 meter
+            desired_velocity.linear.x = 0.0
+            if not self.has_logged_1m:
+                print("The robot stopped within a radius of 1 meter from the centre of the blue box")
+                self.has_logged_1m = True
 
-    def walk_backward(self):
-        desired_velocity = Twist()
-        desired_velocity.linear.x = -0.2  # Backward with 0.2 m/s
-        for _ in range(30):  # Stop for a brief moment
-            self.publisher.publish(desired_velocity)
-            self.rate.sleep()
+        desired_velocity.angular.z = angular_z
+        self.publisher.publish(desired_velocity)
+        self.rate.sleep()
 
     def stop(self):
         desired_velocity = Twist()
-        desired_velocity.linear.x = 0.0  # Send zero velocity to stop the robot
+        desired_velocity.linear.x = 0.0
+        desired_velocity.angular.z = 0.0
         self.publisher.publish(desired_velocity)
 
-
-
-# Create a node of your class in the main and ensure it stays up and running
-# handling exceptions and such
 def main():
+
     def signal_handler(sig, frame):
         robot.stop()
         rclpy.shutdown()
 
-    
-
-    
-    # Instantiate your class
-    # And rclpy.init the entire node
     rclpy.init(args=None)
     robot = Robot()
-    
-    # Ensure that the node continues running with rospy.spin()
-    # You may need to wrap it in an exception handler in case of KeyboardInterrupts
-    # Remember to destroy all image windows before closing node
+
     signal.signal(signal.SIGINT, signal_handler)
     thread = threading.Thread(target=rclpy.spin, args=(robot,), daemon=True)
     thread.start()
 
     try:
         while rclpy.ok():
-            if robot.green_found == True:
-                if robot.too_close == True:
-                    robot.walk_backward()
+            if not robot.blue_box_detected:
+                # finish waypoints until blue box is confirmed
+                if not robot.goalreached:
+                    robot.send_goal(robot.index)
+                    robot.index = (robot.index + 1) % len(robot.goal_list)
+            else:
+                #approach blue box within 1 m when confirmed
+                if robot.Box_Height >= 505:
+                    robot.stop()
+                    if not robot.has_logged_1m:
+                        print("The robot stopped within a radius of 1 meter from the centre of the blue box")
+                        robot.has_logged_1m = True
                 else:
-                    robot.walk_forward()
-            #else:
-            #    robot.stop()
+                    if not robot.has_logged_movement:
+                        print("Approaching and centering on blue box...")
+                        robot.has_logged_movement = True
+                    robot.approach_blue_box()
+            time.sleep(0.1)
     except ROSInterruptException:
         pass
-# Check if the node is executing in the main path
 
     cv2.destroyAllWindows()
-    
+
 if __name__ == '__main__':
     main()

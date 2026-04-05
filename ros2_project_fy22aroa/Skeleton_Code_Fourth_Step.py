@@ -100,8 +100,12 @@ class Robot(Node):
             #else:
                 
 
-            # Be sure to do this for the other colour as well
-            # Setting the flag to detect blue, and stop the turtlebot from moving if blue is detected
+        cv2.namedWindow('Navigation_camera',cv2.WINDOW_NORMAL) 
+        cv2.imshow('Navigation_camera', image)
+        cv2.resizeWindow('Navigation_camera',320,240)
+        #cv2.imshow('colours',res_brg) 
+        #cv2.resizeWindow('colours', 320, 240)
+        cv2.waitKey(3)
 
 
 
